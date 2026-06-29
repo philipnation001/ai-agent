@@ -1,0 +1,341 @@
+{
+  "website": "gramsocialz",
+  "base_url": "https://gramsocialz.com",
+  "auth_header": "Bearer {token} or Session",
+  "capabilities": [
+    {
+      "name": "home",
+      "description": "Home page",
+      "method": "GET",
+      "endpoint": "/"
+    },
+    {
+      "name": "process_campaigns",
+      "description": "Process email campaigns",
+      "method": "GET",
+      "endpoint": "/process-email"
+    },
+    {
+      "name": "create_accounts_for_all_users",
+      "description": "Generate accounts for all users",
+      "method": "GET",
+      "endpoint": "/generate-accounts"
+    },
+    {
+      "name": "payvessel_webhook",
+      "description": "Handle Payvessel payment webhook",
+      "method": "POST",
+      "endpoint": "/user/payvessel"
+    },
+    {
+      "name": "backup_db",
+      "description": "Create database backup",
+      "method": "GET",
+      "endpoint": "/backup"
+    },
+    {
+      "name": "backup_db_admin",
+      "description": "Create database backup (admin)",
+      "method": "GET",
+      "endpoint": "/admin/backup"
+    },
+    {
+      "name": "update_phone_number",
+      "description": "Update user phone number",
+      "method": "POST",
+      "endpoint": "/user/phonenumber/update",
+      "middleware": ["auth", "verified"]
+    },
+    {
+      "name": "delete_notification",
+      "description": "Delete user notification",
+      "method": "GET",
+      "endpoint": "/user/notification/delete/{userid}",
+      "middleware": ["auth", "verified"]
+    },
+    {
+      "name": "approve_terms",
+      "description": "Approve user terms",
+      "method": "GET",
+      "endpoint": "/user/terms/approve/{userid}",
+      "middleware": ["auth", "verified"]
+    },
+    {
+      "name": "dashboard",
+      "description": "User dashboard",
+      "method": "GET",
+      "endpoint": "/dashboard",
+      "middleware": ["auth", "verified"]
+    },
+    {
+      "name": "resend_verification_code",
+      "description": "Resend verification code",
+      "method": "GET",
+      "endpoint": "/user/resend/code",
+      "middleware": ["auth", "verified"]
+    },
+    {
+      "name": "verify_code",
+      "description": "Verify code",
+      "method": "POST",
+      "endpoint": "/user/code/verify",
+      "middleware": ["auth", "verified"]
+    },
+
+    {
+      "name": "pia_index",
+      "description": "Pia services page",
+      "method": "GET",
+      "endpoint": "/user/pia",
+      "middleware": ["auth", "verified"]
+    },
+    {
+      "name": "pia_store",
+      "description": "Submit Pia order",
+      "method": "POST",
+      "endpoint": "/user/pia",
+      "middleware": ["auth", "verified"]
+    },
+    {
+      "name": "pia_history",
+      "description": "Pia order history",
+      "method": "GET",
+      "endpoint": "/user/pia/history",
+      "middleware": ["auth", "verified"]
+    },
+
+    {
+      "name": "social_media_services",
+      "description": "Social media services page",
+      "method": "GET",
+      "endpoint": "/user/social-media"
+    },
+    {
+      "name": "social_media_history",
+      "description": "Social media order history",
+      "method": "GET",
+      "endpoint": "/user/social-media/history"
+    },
+    {
+      "name": "social_media_order",
+      "description": "Place social media order",
+      "method": "POST",
+      "endpoint": "/socialmedia/order"
+    },
+    {
+      "name": "explain_log",
+      "description": "Explain log",
+      "method": "POST",
+      "endpoint": "/explainlog",
+      "middleware": ["auth", "verified"]
+    },
+
+    {
+      "name": "sms_view",
+      "description": "SMS services page",
+      "method": "GET",
+      "endpoint": "/user/sms",
+      "middleware": ["auth", "verified"]
+    },
+    {
+      "name": "sms_get_price",
+      "description": "Get SMS price",
+      "method": "POST",
+      "endpoint": "/sms/get-price",
+      "middleware": ["auth", "verified"]
+    },
+    {
+      "name": "sms_process_daisy",
+      "description": "Process Daisy SMS order",
+      "method": "POST",
+      "endpoint": "/sms/process-daisy"
+    },
+    {
+      "name": "sms_buy_number",
+      "description": "Buy SMS number",
+      "method": "GET",
+      "endpoint": "/sms/buy-number",
+      "middleware": ["auth", "verified"]
+    },
+    {
+      "name": "sms_check_sms",
+      "description": "Check received SMS",
+      "method": "POST",
+      "endpoint": "/sms/check-sms"
+    },
+    {
+      "name": "sms_orders_table",
+      "description": "SMS orders table",
+      "method": "GET",
+      "endpoint": "/smsorders/table"
+    },
+    {
+      "name": "fivesim_check",
+      "description": "FiveSim SMS check",
+      "method": "GET",
+      "endpoint": "/sms/fivesim"
+    },
+    {
+      "name": "smsbus_check",
+      "description": "SMSBus check",
+      "method": "GET",
+      "endpoint": "/sms/smsbus"
+    },
+    {
+      "name": "cancel_smsbus_order",
+      "description": "Cancel SMSBus order",
+      "method": "GET",
+      "endpoint": "/user/sms/smsbus/cancel/{id}",
+      "middleware": ["auth", "verified"]
+    },
+    {
+      "name": "cancel_fivesim_order",
+      "description": "Cancel FiveSim order",
+      "method": "GET",
+      "endpoint": "/user/sms/cancel/{id}",
+      "middleware": ["auth", "verified"]
+    },
+    {
+      "name": "daisy_get_status",
+      "description": "Get Daisy SMS status",
+      "method": "POST",
+      "endpoint": "/daisy/get-status"
+    },
+
+    {
+      "name": "user_transactions",
+      "description": "User transactions",
+      "method": "GET",
+      "endpoint": "/user/transactions",
+      "middleware": ["auth", "verified"]
+    },
+    {
+      "name": "deposit_history",
+      "description": "Deposit history",
+      "method": "GET",
+      "endpoint": "/user/deposit/history",
+      "middleware": ["auth", "verified"]
+    },
+
+    {
+      "name": "get_number",
+      "description": "Get virtual number",
+      "method": "GET",
+      "endpoint": "/get-number/{code}"
+    },
+    {
+      "name": "get_status",
+      "description": "Get order status",
+      "method": "GET",
+      "endpoint": "/get-status/{id}/{price}"
+    },
+
+    {
+      "name": "user_profile",
+      "description": "Get user profile",
+      "method": "GET",
+      "endpoint": "/user/profile",
+      "middleware": ["auth", "verified"]
+    },
+    {
+      "name": "update_profile",
+      "description": "Update user profile",
+      "method": "POST",
+      "endpoint": "/user/profile",
+      "middleware": ["auth", "verified"]
+    },
+    {
+      "name": "update_password",
+      "description": "Update user password",
+      "method": "POST",
+      "endpoint": "/user/password",
+      "middleware": ["auth", "verified"]
+    },
+
+    {
+      "name": "boost_services",
+      "description": "Boost / Social services page",
+      "method": "GET",
+      "endpoint": "/user/boost",
+      "middleware": ["auth", "verified"]
+    },
+    {
+      "name": "boost_history",
+      "description": "Boost order history",
+      "method": "GET",
+      "endpoint": "/user/boost/history",
+      "middleware": ["auth", "verified"]
+    },
+    {
+      "name": "boost_order",
+      "description": "Place boost order",
+      "method": "POST",
+      "endpoint": "/boast/order"
+    },
+    {
+      "name": "boost_status",
+      "description": "Get multiple order status",
+      "method": "POST",
+      "endpoint": "/boast/status"
+    },
+    {
+      "name": "boost_refill",
+      "description": "Refill order",
+      "method": "POST",
+      "endpoint": "/boast/refill"
+    },
+    {
+      "name": "boost_multi_refill",
+      "description": "Multiple refill orders",
+      "method": "POST",
+      "endpoint": "/boast/multi-refill"
+    },
+    {
+      "name": "boost_refill_status",
+      "description": "Get refill status",
+      "method": "GET",
+      "endpoint": "/boast/refill-status/{refillId}"
+    },
+    {
+      "name": "boost_cancel",
+      "description": "Cancel orders",
+      "method": "POST",
+      "endpoint": "/boast/cancel"
+    },
+    {
+      "name": "boost_balance",
+      "description": "Get API balance",
+      "method": "GET",
+      "endpoint": "/boast/balance"
+    },
+
+    {
+      "name": "order_status_check",
+      "description": "Check order status",
+      "method": "GET",
+      "endpoint": "/status/check"
+    },
+    {
+      "name": "user_website",
+      "description": "Website services",
+      "method": "GET",
+      "endpoint": "/user/website",
+      "middleware": ["auth", "verified"]
+    },
+    {
+      "name": "user_tutorial",
+      "description": "User tutorial page",
+      "method": "GET",
+      "endpoint": "/user/tutorial",
+      "middleware": ["auth", "verified"]
+    }
+  ],
+  "database": {
+    "type": "mysql",
+    "host": "localhost",
+    "name": "gramsocialz",
+    "user": "",
+    "password": ""
+  },
+  "documents": []
+}

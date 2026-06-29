@@ -1,0 +1,32 @@
+{
+  "website": "testai",
+  "base_url": "http://localhost/testai",
+  "auth_header": "",
+  "capabilities": [
+    {
+      "name": "get_user",
+      "description": "Get one user by ID",
+      "method": "GET",
+      "endpoint": "/api/users/{user_id}"
+    },
+    {
+      "name": "create_user",
+      "description": "Create a user account",
+      "method": "POST",
+      "endpoint": "/create_user.php",
+      "content_type": "form",
+      "body": {
+        "name": "string",
+        "email": "string"
+      }
+    }
+  ],
+  "database": {
+    "type": "mysql",
+    "host": "localhost",
+    "name": "testai",
+    "user": "root",
+    "password": ""
+  },
+  "documents": []
+}

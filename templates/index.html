@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ agent_name }} — Admin Agent</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+  :root {
+    --bg: #0f0f13;
+    --bg2: #16161d;
+    --bg3: #1e1e28;
+    --border: #2a2a38;
+    --accent: #7c6ff7;
+    --accent2: #5a53d4;
+    --text: #e8e8f0;
+    --muted: #7a7a96;
+    --green: #2dd4a0;
+    --red: #f26a6a;
+    --user-bubble: #2a2760;
+    --bot-bubble: #1e1e28;
+    --radius: 16px;
+    --font: 'Segoe UI', system-ui, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* ── TOP BAR ── */
+  #topbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 20px;
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .agent-av {
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #7c6ff7, #5a53d4);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; color: #fff; flex-shrink: 0;
+  }
+  .agent-info { flex: 1 }
+  .agent-name { font-size: 15px; font-weight: 600; }
+  .agent-stat {
+    font-size: 12px; color: var(--green);
+    display: flex; align-items: center; gap: 5px; margin-top: 1px;
+  }
+  .dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--green); flex-shrink: 0;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%,100%{opacity:1} 50%{opacity:.4}
+  }
+  .topbar-meta {
+    display: flex; gap: 16px; font-size: 12px; color: var(--muted);
+  }
+  .topbar-meta span { display: flex; align-items: center; gap: 5px; }
+  .topbar-btns { display: flex; gap: 6px; }
+  .topbar-btns button {
+    background: var(--bg3); border: 1px solid var(--border);
+    color: var(--muted); cursor: pointer; width: 34px; height: 34px;
+    border-radius: 10px; font-size: 13px; transition: all .15s;
+  }
+  .topbar-btns button:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ── MAIN LAYOUT ── */
+  #main { display: flex; flex: 1; overflow: hidden; }
+
+  /* ── SIDEBAR ── */
+  #sidebar {
+    width: 220px; flex-shrink: 0;
+    background: var(--bg2);
+    border-right: 1px solid var(--border);
+    display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+  .sidebar-section { padding: 14px 14px 6px; }
+  .sidebar-label {
+    font-size: 10px; font-weight: 600; letter-spacing: .08em;
+    text-transform: uppercase; color: var(--muted); margin-bottom: 8px;
+  }
+  .info-card {
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px 12px; margin-bottom: 8px;
+  }
+  .info-card .ic-label { font-size: 11px; color: var(--muted); margin-bottom: 3px; }
+  .info-card .ic-val { font-size: 13px; color: var(--text); font-weight: 500; word-break: break-all; }
+  #tools-list { padding: 0 14px; flex: 1; overflow-y: auto; }
+  #tools-list::-webkit-scrollbar { width: 3px; }
+  #tools-list::-webkit-scrollbar-thumb { background: var(--border); }
+  .tool-item {
+    display: flex; align-items: flex-start; gap: 8px;
+    padding: 8px 0; border-bottom: 1px solid var(--border);
+    font-size: 12px;
+  }
+  .tool-item:last-child { border: none; }
+  .tool-icon {
+    width: 24px; height: 24px; border-radius: 6px;
+    background: var(--bg); display: flex; align-items: center;
+    justify-content: center; font-size: 11px; color: var(--accent);
+    flex-shrink: 0; margin-top: 1px;
+  }
+  .tool-name { font-weight: 600; color: var(--text); margin-bottom: 2px; }
+  .tool-desc { color: var(--muted); line-height: 1.4; }
+
+  /* ── CHAT AREA ── */
+  #chat-wrap { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+  #msgs {
+    flex: 1; overflow-y: auto;
+    padding: 20px 24px;
+    display: flex; flex-direction: column; gap: 16px;
+    scroll-behavior: smooth;
+  }
+  #msgs::-webkit-scrollbar { width: 5px; }
+  #msgs::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+  .msg { display: flex; gap: 10px; animation: rise .2s ease; max-width: 82%; }
+  @keyframes rise { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+  .msg.user { align-self: flex-end; flex-direction: row-reverse; }
+
+  .msg-av {
+    width: 30px; height: 30px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; flex-shrink: 0; margin-top: 2px;
+  }
+  .msg.bot .msg-av { background: linear-gradient(135deg,#7c6ff7,#5a53d4); color: #fff; }
+  .msg.user .msg-av { background: #1a3a2a; color: var(--green); }
+
+  .msg-body { display: flex; flex-direction: column; gap: 4px; }
+  .msg-meta { font-size: 10.5px; color: var(--muted); }
+  .msg.user .msg-meta { text-align: right; }
+
+  .bubble {
+    padding: 11px 15px;
+    border-radius: 16px;
+    font-size: 14px;
+    line-height: 1.65;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .msg.bot .bubble {
+    background: var(--bot-bubble);
+    border: 1px solid var(--border);
+    border-bottom-left-radius: 4px;
+    color: var(--text);
+  }
+  .msg.user .bubble {
+    background: var(--user-bubble);
+    border: 1px solid #3a3570;
+    border-bottom-right-radius: 4px;
+    color: #c9c7ff;
+  }
+
+  /* tool badge */
+  .tool-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 11px; padding: 3px 10px; border-radius: 20px;
+    background: #1a1840; color: var(--accent);
+    border: 1px solid #2e2a60; margin-bottom: 5px;
+    align-self: flex-start;
+  }
+
+  /* typing dots */
+  .typing-wrap { display: flex; gap: 10px; }
+  .typing-bubble {
+    background: var(--bot-bubble); border: 1px solid var(--border);
+    border-radius: 16px; border-bottom-left-radius: 4px;
+    padding: 14px 16px; display: flex; align-items: center; gap: 5px;
+  }
+  .typing-bubble span {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--muted);
+    animation: blink .9s infinite ease-in-out;
+  }
+  .typing-bubble span:nth-child(2){animation-delay:.15s}
+  .typing-bubble span:nth-child(3){animation-delay:.3s}
+  @keyframes blink { 0%,80%,100%{transform:scale(.75);opacity:.3} 40%{transform:scale(1);opacity:1} }
+
+  /* ── SUGGESTIONS ── */
+  #suggestions {
+    display: flex; flex-wrap: wrap; gap: 7px;
+    padding: 0 24px 10px;
+  }
+  .chip {
+    background: var(--bg3); border: 1px solid var(--border);
+    color: var(--muted); font-size: 12px; padding: 5px 13px;
+    border-radius: 20px; cursor: pointer; font-family: var(--font);
+    transition: all .15s;
+  }
+  .chip:hover { border-color: var(--accent); color: var(--accent); background: #1a1840; }
+
+  /* ── INPUT AREA ── */
+  #input-area {
+    padding: 12px 20px 16px;
+    background: var(--bg2);
+    border-top: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  #input-row {
+    display: flex; align-items: flex-end; gap: 10px;
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: 14px; padding: 10px 10px 10px 16px;
+    transition: border-color .15s;
+  }
+  #input-row:focus-within { border-color: var(--accent); }
+  #inp {
+    flex: 1; background: transparent; border: none; outline: none;
+    color: var(--text); font-size: 14px; font-family: var(--font);
+    resize: none; line-height: 1.5; max-height: 120px;
+  }
+  #inp::placeholder { color: var(--muted); }
+  #send-btn {
+    width: 36px; height: 36px; border-radius: 10px; flex-shrink: 0;
+    background: var(--accent); border: none; color: #fff;
+    cursor: pointer; font-size: 14px; transition: all .15s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  #send-btn:hover { background: var(--accent2); }
+  #send-btn:disabled { background: var(--border); color: var(--muted); cursor: not-allowed; }
+  #status { font-size: 11.5px; color: var(--muted); padding: 6px 4px 0; min-height: 20px; }
+
+  /* ── EMPTY STATE ── */
+  #empty {
+    flex: 1; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 8px;
+    color: var(--muted); text-align: center; padding: 40px;
+    pointer-events: none;
+  }
+  #empty .big-icon { font-size: 48px; color: var(--accent); opacity: .4; margin-bottom: 8px; }
+  #empty h3 { font-size: 18px; color: var(--text); font-weight: 500; }
+  #empty p { font-size: 13px; line-height: 1.6; max-width: 300px; }
+
+  /* scrollbar global */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div id="topbar">
+  <div class="agent-av"><i class="fa-solid fa-robot"></i></div>
+  <div class="agent-info">
+    <div class="agent-name" id="agent-title">{{ agent_name }}</div>
+    <div class="agent-stat"><span class="dot"></span><span>Online</span></div>
+  </div>
+  <div class="topbar-meta">
+    <span><i class="fa-solid fa-plug"></i> <b id="ep-count">{{ endpoints }}</b> endpoints</span>
+    <span><i class="fa-solid fa-microchip"></i> <span id="model-tag">{{ model }}</span></span>
+  </div>
+  <div class="topbar-btns">
+    <button title="Tools" onclick="loadTools()"><i class="fa-solid fa-toolbox"></i></button>
+    <button title="Reset chat" onclick="resetChat()"><i class="fa-solid fa-rotate"></i></button>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div id="main">
+
+  <!-- SIDEBAR -->
+  <div id="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Platform Info</div>
+      <div class="info-card">
+        <div class="ic-label">Base URL</div>
+        <div class="ic-val" id="sb-url">{{ base_url or '—' }}</div>
+      </div>
+      <div class="info-card">
+        <div class="ic-label">Endpoints</div>
+        <div class="ic-val" id="sb-ep">{{ endpoints }}</div>
+      </div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Registered Tools</div>
+    </div>
+    <div id="tools-list">
+      <div style="color:var(--muted);font-size:12px;padding:8px 0">Loading tools…</div>
+    </div>
+  </div>
+
+  <!-- CHAT -->
+  <div id="chat-wrap">
+    <div id="msgs">
+      <div id="empty">
+        <div class="big-icon"><i class="fa-solid fa-robot"></i></div>
+        <h3>Admin Agent Ready</h3>
+        <p>Ask me anything about your platform. I can run actions, query data, and guide you through tasks.</p>
+      </div>
+    </div>
+
+    <div id="suggestions"></div>
+
+    <div id="input-area">
+      <div id="input-row">
+        <textarea id="inp" rows="1" placeholder="Ask your agent…"></textarea>
+        <button id="send-btn" title="Send"><i class="fa-solid fa-paper-plane"></i></button>
+      </div>
+      <div id="status"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const SESSION_ID = "sess_" + Math.random().toString(36).slice(2,10);
+let busy = false;
+const msgsEl  = document.getElementById("msgs");
+const inp     = document.getElementById("inp");
+const sendBtn = document.getElementById("send-btn");
+const statusEl = document.getElementById("status");
+const sugEl   = document.getElementById("suggestions");
+const emptyEl = document.getElementById("empty");
+
+// ── helpers ──
+function setStatus(t){ statusEl.textContent = t; }
+function scrollBottom(){ msgsEl.scrollTop = msgsEl.scrollHeight; }
+function ts(){
+  return new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+}
+function removeEmpty(){
+  if(emptyEl) emptyEl.remove();
+}
+
+// ── auto resize textarea ──
+inp.addEventListener("input", ()=>{
+  inp.style.height = "auto";
+  inp.style.height = Math.min(inp.scrollHeight,120)+"px";
+});
+
+// ── send on Enter ──
+inp.addEventListener("keydown", e=>{
+  if(e.key==="Enter" && !e.shiftKey){ e.preventDefault(); sendMsg(); }
+});
+document.getElementById("send-btn").onclick = sendMsg;
+
+// ── append message ──
+function appendMsg(role, text, tool){
+  removeEmpty();
+  const wrap  = document.createElement("div");
+  wrap.className = "msg " + role;
+
+  const av = document.createElement("div");
+  av.className = "msg-av";
+  av.innerHTML = role==="user"
+    ? '<i class="fa-solid fa-user"></i>'
+    : '<i class="fa-solid fa-robot"></i>';
+
+  const body = document.createElement("div");
+  body.className = "msg-body";
+
+  const meta = document.createElement("div");
+  meta.className = "msg-meta";
+  meta.textContent = (role==="user" ? "You" : "Agent") + " · " + ts();
+  body.appendChild(meta);
+
+  if(tool){
+    const badge = document.createElement("div");
+    badge.className = "tool-badge";
+    badge.innerHTML = `<i class="fa-solid fa-plug fa-xs"></i>${tool}`;
+    body.appendChild(badge);
+  }
+
+  const bubble = document.createElement("div");
+  bubble.className = "bubble";
+  bubble.textContent = text;
+  body.appendChild(bubble);
+
+  wrap.appendChild(av);
+  wrap.appendChild(body);
+  msgsEl.appendChild(wrap);
+  scrollBottom();
+  return bubble;
+}
+
+// ── typing indicator ──
+function showTyping(){
+  const wrap = document.createElement("div");
+  wrap.id = "typing";
+  wrap.className = "msg bot";
+
+  const av = document.createElement("div");
+  av.className = "msg-av";
+  av.innerHTML = '<i class="fa-solid fa-robot"></i>';
+
+  const td = document.createElement("div");
+  td.className = "typing-bubble";
+  td.innerHTML = "<span></span><span></span><span></span>";
+
+  wrap.appendChild(av);
+  wrap.appendChild(td);
+  msgsEl.appendChild(wrap);
+  scrollBottom();
+}
+function removeTyping(){
+  const el = document.getElementById("typing");
+  if(el) el.remove();
+}
+
+// ── typewriter effect ──
+function typeWriter(bubble, text){
+  return new Promise(res=>{
+    bubble.textContent = "";
+    let i = 0;
+    function tick(){
+      if(i >= text.length){ res(); return; }
+      const chunk = text.slice(i, i + Math.ceil(Math.random()*4+1));
+      bubble.textContent += chunk;
+      i += chunk.length;
+      scrollBottom();
+      setTimeout(tick, 14 + Math.random()*10);
+    }
+    tick();
+  });
+}
+
+// ── suggestion chips ──
+function setSuggestions(list){
+  sugEl.innerHTML = "";
+  (list||[]).forEach(s=>{
+    const c = document.createElement("button");
+    c.className = "chip";
+    c.textContent = s;
+    c.onclick = ()=>quickSend(s);
+    sugEl.appendChild(c);
+  });
+}
+
+function guessSuggestions(text){
+  const out = [];
+  if(/tool|endpoint/i.test(text))   out.push("List all tools");
+  if(/user|account/i.test(text))    out.push("Manage users");
+  if(/db|database|table/i.test(text)) out.push("Describe the database");
+  if(/error|fail|debug/i.test(text)) out.push("Help me debug this");
+  if(out.length < 2) out.push("What else can you do?", "Show help");
+  return out.slice(0,3);
+}
+
+// ── main send ──
+async function sendMsg(){
+  const txt = inp.value.trim();
+  if(!txt || busy) return;
+  inp.value = "";
+  inp.style.height = "auto";
+  sugEl.innerHTML = "";
+  appendMsg("user", txt);
+
+  busy = true;
+  sendBtn.disabled = true;
+  setStatus("Agent is thinking…");
+  showTyping();
+
+  try {
+    const res  = await fetch("/api/chat",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({message: txt, session_id: SESSION_ID})
+    });
+    const data = await res.json();
+    removeTyping();
+
+    if(data.error){
+      appendMsg("bot", "⚠️ " + data.error);
+      setStatus("Error");
+    } else {
+      const bubble = appendMsg("bot","");
+      await typeWriter(bubble, data.reply);
+      setSuggestions(guessSuggestions(data.reply));
+      setStatus("");
+    }
+  } catch(err){
+    removeTyping();
+    appendMsg("bot","⚠️ Network error: " + err.message);
+    setStatus("Disconnected");
+  }
+
+  busy = false;
+  sendBtn.disabled = false;
+  inp.focus();
+}
+
+function quickSend(txt){
+  if(busy) return;
+  inp.value = txt;
+  sendMsg();
+}
+
+// ── reset ──
+async function resetChat(){
+  if(busy) return;
+  await fetch("/api/reset",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({session_id: SESSION_ID})
+  });
+  msgsEl.innerHTML = "";
+  sugEl.innerHTML  = "";
+  setStatus("");
+  const empty = document.createElement("div");
+  empty.id = "empty";
+  empty.innerHTML = `
+    <div class="big-icon"><i class="fa-solid fa-robot"></i></div>
+    <h3>Chat Reset</h3>
+    <p>Fresh session started. Ask me anything.</p>`;
+  msgsEl.appendChild(empty);
+}
+
+// ── load tools into sidebar ──
+async function loadTools(){
+  const el = document.getElementById("tools-list");
+  el.innerHTML = '<div style="color:var(--muted);font-size:12px">Loading…</div>';
+  try {
+    const res  = await fetch("/api/tools");
+    const data = await res.json();
+    el.innerHTML = "";
+    (data.tools||[]).forEach(t=>{
+      const item = document.createElement("div");
+      item.className = "tool-item";
+      item.innerHTML = `
+        <div class="tool-icon"><i class="fa-solid fa-wrench"></i></div>
+        <div>
+          <div class="tool-name">${t.name}</div>
+          <div class="tool-desc">${t.desc}</div>
+        </div>`;
+      el.appendChild(item);
+    });
+    if(!data.tools.length)
+      el.innerHTML = '<div style="color:var(--muted);font-size:12px;padding:8px 0">No tools registered</div>';
+  } catch(e){
+    el.innerHTML = '<div style="color:var(--muted);font-size:12px">Failed to load</div>';
+  }
+}
+
+// ── init ──
+loadTools();
+setSuggestions(["What can you do?","List all tools","Help me debug an issue","Show API endpoints"]);
+</script>
+</body>
+</html>

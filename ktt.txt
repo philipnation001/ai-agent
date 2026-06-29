@@ -1,0 +1,116 @@
+
+Route::get('/', [HomeController::class, 'home'])->name('home');
+
+Route::get('/process-email', [HomeController::class, 'processCampaigns']);
+
+
+Route::get('/generate-accounts', [HomeController::class, 'createAccountsForAllUsers'])->name('createAccountsForAllUsers');
+
+
+Route::post('user/payvessel', [PayvesselWebhookController::class, 'handleWebhook']);
+
+Route::get('backup', [HomeController::class, 'backupDb'])->name('backup');
+
+
+Route::get('admin/backup', [HomeController::class, 'backupDbadmin'])->name('backup.admin');
+
+Route::post('user/phonenumber/update', [HomeController::class, 'updatephonenumber'])->middleware(['auth', 'verified'])->name('updatephonenumber');
+
+Route::get('user/notification/delete/{userid}', [HomeController::class, 'deletenotification'])->middleware(['auth', 'verified'])->name('user.notification.delete');
+
+Route::get('user/terms/approve/{userid}', [HomeController::class, 'termsapprove'])->middleware(['auth', 'verified'])->name('user.terms.approve');
+
+
+Route::get('/dashboard', [HomeController::class, 'index'])->middleware(['auth', 'verified'])->name('dashboard');
+
+Route::get('/user/resend/code', [HomeController::class, 'sendcode'])
+->middleware(['auth', 'verified'])->name('user.resend.code');
+
+Route::post('/user/code/verify', [HomeController::class, 'ver'])
+->middleware(['auth', 'verified'])->name('user.code.verify');
+
+
+Route::get('/user/pia', [PiaController::class, 'index'])->middleware(['auth', 'verified'])->name('user.pia');
+
+Route::post('/user/pia', [PiaController::class, 'store'])->middleware(['auth', 'verified'])->name('user.pia.store');
+
+Route::get('/user/pia/history', [PiaController::class, 'piahistory'])->middleware(['auth', 'verified'])->name('user.pia.history');
+
+
+
+
+Route::get('user/social-media', [SocialMediaController::class, 'servicesPage'])->name('user.sociallogs');
+    Route::get('user/social-media/history', [SocialMediaController::class, 'socialhistory'])->name('user.sociallogs.history');
+
+    Route::prefix('socialmedia')->group(function() {
+        Route::post('/order', [SocialMediaController::class, 'addOrder'])->name('socialmedia.order');
+    });
+    
+
+Route::post('/explainlog', [SocialMediaController::class, 'explain'])->middleware(['auth', 'verified'])->name('explain.log');
+
+
+Route::get('user/sms', [HomeController::class, 'smsview'])->middleware(['auth', 'verified'])->name('sms');
+// routes/web.php
+Route::post('/sms/get-price', [SmsController::class, 'getPrice'])->name('sms.getPrice')->middleware(['auth', 'verified']);
+
+Route::post('/sms/process-daisy', [SmsController::class, 'processDaisy'])->name('sms.processDaisy');
+
+Route::get('/sms/buy-number', [SmsController::class, 'buyNumber'])->middleware(['auth', 'verified'])->name('sms.buyNumber');
+
+Route::post('/sms/check-sms', [SmsController::class, 'checkSms'])->name('sms.checkSms');
+
+Route::get('/smsorders/table', [SmsController::class, 'table'])->name('smsorders.table');
+
+Route::get('/sms/fivesim', [SmsController::class, 'fivesimcheckSms'])->name('sms.fivesim.checksms');
+
+
+Route::get('/sms/smsbus', [SmsController::class, 'checkSmsbus'])->name('sms.smsbus.checksms');
+
+
+Route::get('/user/sms/smsbus/cancel/{id}', [SmsController::class, 'cancelsmsbus'])->middleware(['auth', 'verified'])->name('sms.smsbus.cancelorder');
+
+
+
+
+Route::get('/sms/fivesim/autocancel', [SmsController::class, 'fivesimcheckSms'])->middleware(['auth', 'verified'])->name('orders.autoCancel');
+
+Route::get('/user/sms/cancel/{id}', [SmsController::class, 'cancelOrderfivesim'])->middleware(['auth', 'verified'])->name('sms.fivesim.cancelorder');
+
+Route::post('/daisy/get-status', [SmsController::class, 'getDaisyStatus'])->name('sms.getDaisystatus');
+
+Route::get('user/transactions', [HomeController::class, 'tview'])->middleware(['auth', 'verified'])->name('user.transactions');
+
+Route::get('user/deposit/history', [DepositController::class, 'index'])->middleware(['auth', 'verified'])->name('deposit');
+
+Route::get('/get-number/{code}', [UserController::class, 'getNumber']);
+Route::get('/get-status/{id}/{price}', [UserController::class, 'getStatus']);
+
+
+Route::get('user/profile', [UserController::class, 'index'])->middleware(['auth', 'verified'])->name('user.profile');
+Route::post('user/profile', [UserController::class, 'profile'])->middleware(['auth', 'verified'])->name('user.profile');
+Route::post('user/password', [UserController::class, 'passwordsave'])->middleware(['auth', 'verified'])->name('user.password');
+
+Route::get('/status/check', [BoastingController::class, 'orderStatus'])->name('order.status.check');
+
+Route::get('user/website', [WebsiteController::class, 'index'])->middleware(['auth', 'verified'])->name('user.website');
+
+Route::get('user/tutorial', [TutorialController::class, 'index'])->middleware(['auth', 'verified'])->name('user.tutorial');
+
+Route::group(['middleware' => ['auth', 'verified']], function() {
+    // Services Page
+    Route::get('user/boost', [BoastingController::class, 'servicesPage'])->name('user.boast.services');
+    Route::get('user/boost/history', [BoastingController::class, 'boasthistory'])->name('user.boast.history');
+
+    // API Endpoints
+    Route::prefix('boast')->group(function() {
+        Route::post('/order', [BoastingController::class, 'addOrder'])->name('justanotherpanel.order');
+        Route::post('/status', [BoastingController::class, 'multiOrderStatus']);
+        Route::post('/refill', [BoastingController::class, 'refillOrder']);
+        Route::post('/multi-refill', [BoastingController::class, 'multiRefillOrders']);
+        Route::get('/refill-status/{refillId}', [BoastingController::class, 'refillStatus']);
+        Route::post('/multi-refill-status', [BoastingController::class, 'multiRefillStatus']);
+        Route::post('/cancel', [BoastingController::class, 'cancelOrders']);
+        Route::get('/balance', [BoastingController::class, 'balance']);
+    });
+});

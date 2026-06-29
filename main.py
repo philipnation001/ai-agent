@@ -263,7 +263,7 @@ def create_app(brain, db, executor, llm, tools):
 # HELPERS
 # ─────────────────────────────────────────────
 def _prompt_key():
-    return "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"
+    return ""
 
 
 # ─────────────────────────────────────────────
